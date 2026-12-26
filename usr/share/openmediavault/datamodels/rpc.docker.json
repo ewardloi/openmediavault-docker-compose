@@ -134,9 +134,7 @@
           "default": false,
           "required": true
         },
-        "backupimages": {"type": "boolean", "required": true},
         "backupvolumes": {"type": "boolean", "required": true},
-        "backupkeep": {"type": "integer", "minimum": 1, "maximum": 20, "required": true},
         "backupdelete": {
           "type": "boolean",
           "default": false,

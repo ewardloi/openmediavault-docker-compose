@@ -1,3 +1,4 @@
+/* Table selection on the Docker pages of openmediavault-docker-compose. */
 (function () {
     'use strict';
 
@@ -30,6 +31,7 @@
         if (!active() || !(all || none)) {
             return;
         }
+        
         if (e.target.closest && e.target.closest('input, textarea, [contenteditable="true"], .cm-editor, .CodeMirror')) {
             return;
         }

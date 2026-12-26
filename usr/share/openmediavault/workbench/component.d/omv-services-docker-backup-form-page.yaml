@@ -697,23 +697,9 @@ data:
       hint: _("Consistent copy of databases. Running containers are stopped and started again.")
     - type: checkbox
       name: backupvolumes
-      label: _("Back up named volumes")
+      label: _("Backup named volumes")
       value: true
-      hint: _("Copies the data of local named volumes into .omv-docker/volumes in the destination.")
-    - type: checkbox
-      name: backupimages
-      label: _("Back up container images")
-      value: false
-      hint: _("Saves the images of all containers into .omv-docker/images in the destination.")
-    - type: numberInput
-      name: backupkeep
-      label: _("Versions to keep per image")
-      value: 2
-      validators:
-        min: 1
-        max: 20
-        patternType: integer
-        required: true
+      hint: _("Copies the volumes created by the compose files into .volumes in the destination. External volumes are backed up on the Volumes page.")
     - type: checkbox
       name: backupdelete
       label: _("Mirror mode")

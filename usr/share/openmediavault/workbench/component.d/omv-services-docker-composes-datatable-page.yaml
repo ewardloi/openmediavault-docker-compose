@@ -203,7 +203,7 @@ data:
       tooltip: _("Edit compose file")
       execute:
         type: url
-        url: /services/docker/files/edit/{{ _selected[0].fileid }}
+        url: /services/docker/composes/edit/{{ _selected[0].fileid }}
       enabledConstraints:
         minSelected: 1
         maxSelected: 1

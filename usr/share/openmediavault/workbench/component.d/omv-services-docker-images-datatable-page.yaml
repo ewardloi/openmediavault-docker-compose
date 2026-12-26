@@ -104,14 +104,14 @@ data:
                         names: '{{ names }}'
     - type: iconButton
       icon: mdi:backup-restore
-      tooltip: _("Back up")
+      tooltip: _("Backup")
       enabledConstraints:
         minSelected: 1
       execute:
         type: taskDialog
         taskDialog:
           config:
-            title: _("Back up")
+            title: _("Backup")
             startOnInit: true
             request:
               service: Docker

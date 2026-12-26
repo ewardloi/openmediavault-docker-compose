@@ -3,10 +3,12 @@ set -e
 . /etc/default/openmediavault
 . /usr/share/openmediavault/scripts/helper-functions
 path="/config/services/dockercompose"
+
 old="/config/services/docker"
 if ! omv_config_exists "${path}"; then
     omv_config_add_node "/config/services" "dockercompose"
 fi
+
 add() {
     if ! omv_config_exists "${path}/$1"; then
         value="$2"
@@ -16,6 +18,7 @@ add() {
         omv_config_add_key "${path}" "$1" "${value}"
     fi
 }
+
 add sharedfolderref ""
 add backupenable "0"
 add backupfrequency "daily"
@@ -60,4 +63,5 @@ add backuppath ""
 add backupimages "0"
 add backupkeep "2"
 add backupvolumes "1"
+
 exit 0

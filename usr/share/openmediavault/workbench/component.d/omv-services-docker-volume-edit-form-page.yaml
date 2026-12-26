@@ -1,0 +1,51 @@
+version: '1.0'
+type: component
+data:
+  name: omv-services-docker-volume-edit-form-page
+  type: formPage
+  config:
+    request:
+      service: Docker
+      get:
+        method: getVolume
+        params:
+          name: '{{ _routeParams.name }}'
+      post:
+        method: updateVolume
+    fields:
+    - type: textInput
+      name: name
+      label: _("Name")
+      value: ''
+      readonly: true
+      hint: _("Saving recreates the volume, data of a local volume is kept. No container may use it.")
+      validators:
+        required: true
+    - type: textInput
+      name: driver
+      label: _("Driver")
+      value: local
+      readonly: true
+      validators:
+        required: true
+    - type: textarea
+      name: options
+      label: _("Driver options")
+      value: ''
+      rows: 4
+      hint: _("One key=value per line, empty for a normal volume. For NFS, for example, type=nfs, o=addr=192.168.1.2,rw and device=:/export/data")
+    - type: textarea
+      name: labels
+      label: _("Labels")
+      value: ''
+      rows: 3
+      hint: _("One key=value per line.")
+    buttons:
+    - template: submit
+      execute:
+        type: url
+        url: /services/docker/volumes
+    - template: cancel
+      execute:
+        type: url
+        url: /services/docker/volumes

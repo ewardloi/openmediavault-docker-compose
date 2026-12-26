@@ -181,3 +181,23 @@ data:
                 names: '{{ _selected | map(''get'', ''name'') | join('','') }}'
                 command: follow
             showCompletion: false
+    - type: iconButton
+      icon: mdi:delete
+      tooltip: _("Delete")
+      enabledConstraints:
+        minSelected: 1
+      confirmationDialogConfig:
+        template: confirmation-danger
+        message: _("Stop and delete the selected containers? Volumes and images are kept.")
+      execute:
+        type: taskDialog
+        taskDialog:
+          config:
+            title: _("Delete")
+            startOnInit: true
+            request:
+              service: Docker
+              method: doContainer
+              params:
+                names: '{{ _selected | map(''get'', ''name'') | join('','') }}'
+                command: remove

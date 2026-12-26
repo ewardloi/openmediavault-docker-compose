@@ -1,0 +1,8 @@
+version: '1.0'
+type: route
+data:
+  url: /services/docker/volumes/edit/:name
+  title: _("Edit")
+  editing: true
+  notificationTitle: _("Updated volume.")
+  component: omv-services-docker-volume-edit-form-page

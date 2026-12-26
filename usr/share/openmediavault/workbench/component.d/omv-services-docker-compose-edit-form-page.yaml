@@ -1,0 +1,38 @@
+version: "1.0"
+type: component
+data:
+  name: omv-services-docker-compose-edit-form-page
+  type: formPage
+  config:
+    request:
+      service: Docker
+      get:
+        method: getFile
+        params:
+          id: "{{ _routeParams.id }}"
+      post:
+        method: setFile
+    fields:
+      - type: hidden
+        name: id
+      - type: hidden
+        name: hash
+      - type: textInput
+        name: name
+        label: _("File")
+        readonly: true
+        submitValue: false
+      - type: codeEditor
+        name: content
+        label: _("Content")
+        language: yaml
+        value: ""
+    buttons:
+      - template: submit
+        execute:
+          type: url
+          url: "/services/docker/composes"
+      - template: cancel
+        execute:
+          type: url
+          url: "/services/docker/composes"

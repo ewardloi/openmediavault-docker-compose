@@ -1,0 +1,8 @@
+version: "1.0"
+type: navigation-item
+data:
+  path: "services.docker.volumes"
+  text: _("Volumes")
+  position: 24
+  icon: mdi:database
+  url: "/services/docker/volumes"

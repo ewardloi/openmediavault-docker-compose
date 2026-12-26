@@ -1,0 +1,123 @@
+version: '1.0'
+type: component
+data:
+  name: omv-services-docker-volumes-datatable-page
+  type: datatablePage
+  config:
+    autoReload: false
+    hasSearchField: true
+    selectionType: multi
+    rowId: name
+    sorters:
+    - dir: asc
+      prop: name
+    store:
+      proxy:
+        service: Docker
+        get:
+          method: getVolumesBg
+          task: true
+    columns:
+    - name: _("Name")
+      prop: name
+      flexGrow: 2
+      sortable: true
+    - name: _("Driver")
+      prop: driver
+      flexGrow: 1
+      sortable: true
+    - name: _("Compose")
+      prop: compose
+      flexGrow: 1
+      sortable: true
+    - name: _("Location")
+      prop: location
+      flexGrow: 3
+      sortable: true
+    - name: _("Used by")
+      prop: usedby
+      flexGrow: 2
+      sortable: true
+      cellTemplateName: chip
+      cellTemplateConfig:
+        separator: ','
+    actions:
+    - template: create
+      execute:
+        type: url
+        url: /services/docker/volumes/create
+    - template: edit
+      enabledConstraints:
+        minSelected: 1
+        maxSelected: 1
+      execute:
+        type: url
+        url: /services/docker/volumes/edit/{{ _selected[0].name }}
+    - type: iconButton
+      icon: mdi:upload
+      tooltip: _("Load from backup")
+      execute:
+        type: formDialog
+        formDialog:
+          title: _("Load from backup")
+          fields:
+          - type: select
+            name: names
+            label: _("Saved volumes")
+            multiple: true
+            value: []
+            valueField: name
+            textField: description
+            hint: _("The current data of an existing volume is replaced.")
+            store:
+              proxy:
+                service: Docker
+                get:
+                  method: getVolumeChoices
+            validators:
+              required: true
+          buttons:
+            submit:
+              text: _("Load")
+              execute:
+                type: taskDialog
+                taskDialog:
+                  config:
+                    title: _("Load from backup")
+                    startOnInit: true
+                    request:
+                      service: Docker
+                      method: restoreVolumes
+                      params:
+                        names: '{{ names }}'
+    - type: iconButton
+      icon: mdi:backup-restore
+      tooltip: _("Backup")
+      enabledConstraints:
+        minSelected: 1
+      execute:
+        type: taskDialog
+        taskDialog:
+          config:
+            title: _("Backup")
+            startOnInit: true
+            request:
+              service: Docker
+              method: backupVolumes
+              params:
+                names: '{{ _selected | map(''get'', ''name'') | join('','') }}'
+    - type: iconButton
+      icon: mdi:delete
+      tooltip: _("Delete")
+      enabledConstraints:
+        minSelected: 1
+      confirmationDialogConfig:
+        template: confirmation-danger
+        message: _("Delete the selected volumes and all their data?")
+      execute:
+        type: request
+        request:
+          service: Docker
+          method: removeVolumes
+          params:
+            names: '{{ _selected | map(''get'', ''name'') | join('','') }}'

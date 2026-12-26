@@ -11,7 +11,6 @@ import openmediavault.rpc
 LOG = os.environ.get("OMV_DOCKER_PRUNE_LOG", "/var/log/openmediavault-docker-compose-prune.log")
 OPS_LOCK = os.environ.get("OMV_DOCKER_OPS_LOCK", "/run/omv-docker-compose-ops.lock")
 
-
 def log(message, error=False):
     line = "%s %s" % (time.strftime("%Y-%m-%d %H:%M:%S"), message)
     with open(LOG, "a") as f:
@@ -20,7 +19,6 @@ def log(message, error=False):
         print(line, file=sys.stderr if error else sys.stdout, flush=True)
     except OSError:
         pass
-
 
 def main():
     if os.path.exists(LOG) and os.path.getsize(LOG) > 1024 * 1024:

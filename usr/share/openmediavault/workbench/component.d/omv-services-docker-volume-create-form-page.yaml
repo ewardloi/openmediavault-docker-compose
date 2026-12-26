@@ -1,0 +1,45 @@
+version: '1.0'
+type: component
+data:
+  name: omv-services-docker-volume-create-form-page
+  type: formPage
+  config:
+    request:
+      service: Docker
+      post:
+        method: createVolume
+    fields:
+    - type: textInput
+      name: name
+      label: _("Name")
+      value: ''
+      hint: _("At least two characters.")
+      validators:
+        required: true
+    - type: textInput
+      name: driver
+      label: _("Driver")
+      value: local
+      validators:
+        required: true
+    - type: textarea
+      name: options
+      label: _("Driver options")
+      value: ''
+      rows: 4
+      hint: _("One key=value per line, empty for a normal volume. For NFS, for example, type=nfs, o=addr=192.168.1.2,rw and device=:/export/data")
+    - type: textarea
+      name: labels
+      label: _("Labels")
+      value: ''
+      rows: 3
+      hint: _("One key=value per line.")
+    buttons:
+    - template: submit
+      execute:
+        type: url
+        url: /services/docker/volumes
+    - template: cancel
+      execute:
+        type: url
+        url: /services/docker/volumes

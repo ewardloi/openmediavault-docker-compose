@@ -1,0 +1,8 @@
+version: "1.0"
+type: route
+data:
+  url: "/services/docker/composes/edit/:id"
+  title: _("Edit")
+  editing: true
+  notificationTitle: _("Saved file.")
+  component: omv-services-docker-compose-edit-form-page

@@ -25,17 +25,13 @@ data:
           prop: name
           flexGrow: 2
           sortable: true
-        - name: _("Backed up")
+        - name: _("Backup date")
           prop: date
           flexGrow: 1
           sortable: true
         - name: _("Volumes")
           prop: volumes
           flexGrow: 2
-          sortable: true
-        - name: _("Images")
-          prop: images
-          flexGrow: 3
           sortable: true
         actions:
         - type: iconButton
@@ -64,7 +60,7 @@ data:
             minSelected: 1
           confirmationDialogConfig:
             template: confirmation-danger
-            message: _("Permanently delete the backups of the selected composes, including volume data? Saved images are kept.")
+            message: _("Permanently delete the backups of the selected composes, including volume data?")
           execute:
             type: taskDialog
             taskDialog:
@@ -74,6 +70,73 @@ data:
                 request:
                   service: Docker
                   method: removeStackBackups
+                  params:
+                    names: '{{ _selected | map(''get'', ''name'') | join('','') }}'
+    - label: _("Volumes")
+      type: datatable
+      config:
+        autoReload: false
+        hasSearchField: true
+        selectionType: multi
+        rowId: name
+        sorters:
+        - dir: asc
+          prop: name
+        store:
+          proxy:
+            service: Docker
+            get:
+              method: getVolumeBackups
+        columns:
+        - name: _("Volume")
+          prop: name
+          flexGrow: 3
+          sortable: true
+        - name: _("Compose")
+          prop: compose
+          flexGrow: 2
+          sortable: true
+        - name: _("Backup date")
+          prop: date
+          flexGrow: 1
+          sortable: true
+        actions:
+        - type: iconButton
+          icon: mdi:restore
+          tooltip: _("Restore")
+          enabledConstraints:
+            minSelected: 1
+          confirmationDialogConfig:
+            template: confirmation-danger
+            message: _("Replace the data of the selected volumes with the backup?")
+          execute:
+            type: taskDialog
+            taskDialog:
+              config:
+                title: _("Restore")
+                startOnInit: true
+                request:
+                  service: Docker
+                  method: restoreVolumes
+                  params:
+                    names: '{{ _selected | map(''get'', ''name'') | join('','') }}'
+        - type: iconButton
+          icon: mdi:delete
+          tooltip: _("Delete backup")
+          enabledConstraints:
+            minSelected: 1
+          confirmationDialogConfig:
+            template: confirmation-danger
+            message: _("Permanently delete the selected saved volumes?")
+          execute:
+            type: taskDialog
+            taskDialog:
+              config:
+                title: _("Delete backup")
+                startOnInit: true
+                request:
+                  service: Docker
+                  method: removeVolumeBackups
                   params:
                     names: '{{ _selected | map(''get'', ''name'') | join('','') }}'
     - label: _("Images")
@@ -132,7 +195,7 @@ data:
             minSelected: 1
           confirmationDialogConfig:
             template: confirmation-danger
-            message: _("Permanently delete the selected saved images? Compose restores will no longer include them.")
+            message: _("Permanently delete the selected saved images?")
           execute:
             type: taskDialog
             taskDialog:

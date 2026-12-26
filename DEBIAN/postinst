@@ -2,18 +2,15 @@
 set -e
 . /etc/default/openmediavault
 . /usr/share/openmediavault/scripts/helper-functions
-
 if [ "$1" = "configure" ]; then
     omv-confdbadm create "conf.service.dockercompose"
     /usr/sbin/omv-docker-compose-cron || echo "Could not restore the scheduled jobs, save the settings again."
 fi
-
 if [ "$1" = "configure" ] || [ "$1" = "triggered" ]; then
     index="/var/www/openmediavault/index.html"
     if [ -f "${index}" ]; then
         sed -i 's#<script src="omv-docker-compose\.js[^"]*" defer></script>##g' "${index}"
-        sed -i 's#</body>#<script src="omv-docker-compose.js?v=1.0.0" defer></script></body>#' "${index}"
+        sed -i 's#</body>#<script src="omv-docker-compose.js?v=8.0.0" defer></script></body>#' "${index}"
     fi
 fi
-
 exit 0
