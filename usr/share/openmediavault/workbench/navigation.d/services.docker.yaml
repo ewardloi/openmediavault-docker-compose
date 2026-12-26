@@ -1,0 +1,7 @@
+version: "1.0"
+type: navigation-item
+data:
+  path: "services.docker"
+  text: _("Docker")
+  icon: mdi:docker
+  url: "/services/docker"

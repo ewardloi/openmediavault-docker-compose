@@ -1,0 +1,8 @@
+version: "1.0"
+type: navigation-item
+data:
+  path: "services.docker.restore"
+  text: _("Restore")
+  position: 29
+  icon: mdi:restore
+  url: "/services/docker/restore"

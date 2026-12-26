@@ -1,0 +1,214 @@
+version: '1.0'
+type: component
+data:
+  name: omv-services-docker-composes-datatable-page
+  type: datatablePage
+  config:
+    autoReload: false
+    hasSearchField: true
+    selectionType: multi
+    rowId: id
+    sorters:
+    - dir: asc
+      prop: name
+    store:
+      proxy:
+        service: Docker
+        get:
+          method: getStacksBg
+          task: true
+    columns:
+    - name: _("Name")
+      prop: name
+      flexGrow: 1
+      sortable: true
+    - name: _("File")
+      prop: file
+      flexGrow: 1
+      sortable: true
+    - name: _("Status")
+      prop: status
+      flexGrow: 1
+      sortable: true
+      cellTemplateName: chip
+      cellTemplateConfig:
+        map:
+          UP:
+            value: _("Up")
+            class: omv-background-color-pair-green
+          PARTIAL:
+            value: _("Partial")
+            class: omv-background-color-pair-blue
+          STOPPED:
+            value: _("Stopped")
+            class: omv-background-color-pair-yellow
+          DOWN:
+            value: _("Down")
+            class: omv-background-color-pair-red
+    - name: _("Running")
+      prop: containers
+      flexGrow: 1
+      sortable: true
+    - name: _("Containers / IP")
+      prop: ips
+      flexGrow: 2
+      sortable: true
+      cellTemplateName: chip
+      cellTemplateConfig:
+        separator: ','
+    actions:
+    - type: iconButton
+      icon: mdi:check-circle-outline
+      tooltip: _("Check compose file")
+      enabledConstraints:
+        minSelected: 1
+      execute:
+        type: taskDialog
+        taskDialog:
+          config:
+            title: _("Check compose file")
+            startOnInit: true
+            request:
+              service: Docker
+              method: doStack
+              params:
+                ids: '{{ _selected | map(''get'', ''id'') | join('','') }}'
+                command: check
+    - type: iconButton
+      icon: mdi:arrow-up-circle-outline
+      tooltip: _("Up")
+      enabledConstraints:
+        minSelected: 1
+      execute:
+        type: taskDialog
+        taskDialog:
+          config:
+            title: _("Up")
+            startOnInit: true
+            request:
+              service: Docker
+              method: doStack
+              params:
+                ids: '{{ _selected | map(''get'', ''id'') | join('','') }}'
+                command: up
+    - type: iconButton
+      icon: mdi:arrow-down-circle-outline
+      tooltip: _("Down")
+      enabledConstraints:
+        minSelected: 1
+      confirmationDialogConfig:
+        template: confirmation-danger
+        message: _("Stop and remove the containers of the selected composes?")
+      execute:
+        type: taskDialog
+        taskDialog:
+          config:
+            title: _("Down")
+            startOnInit: true
+            request:
+              service: Docker
+              method: doStack
+              params:
+                ids: '{{ _selected | map(''get'', ''id'') | join('','') }}'
+                command: down
+    - type: iconButton
+      icon: mdi:restart
+      tooltip: _("Restart")
+      enabledConstraints:
+        minSelected: 1
+      execute:
+        type: taskDialog
+        taskDialog:
+          config:
+            title: _("Restart")
+            startOnInit: true
+            request:
+              service: Docker
+              method: doStack
+              params:
+                ids: '{{ _selected | map(''get'', ''id'') | join('','') }}'
+                command: restart
+    - type: iconButton
+      icon: mdi:download-network-outline
+      tooltip: _("Pull")
+      enabledConstraints:
+        minSelected: 1
+      execute:
+        type: taskDialog
+        taskDialog:
+          config:
+            title: _("Pull")
+            startOnInit: true
+            request:
+              service: Docker
+              method: doStack
+              params:
+                ids: '{{ _selected | map(''get'', ''id'') | join('','') }}'
+                command: pull
+    - type: iconButton
+      icon: mdi:update
+      tooltip: _("Update (pull and up)")
+      enabledConstraints:
+        minSelected: 1
+      execute:
+        type: taskDialog
+        taskDialog:
+          config:
+            title: _("Update (pull and up)")
+            startOnInit: true
+            request:
+              service: Docker
+              method: doStack
+              params:
+                ids: '{{ _selected | map(''get'', ''id'') | join('','') }}'
+                command: update
+    - type: iconButton
+      icon: mdi:file-document-outline
+      tooltip: _("Logs")
+      enabledConstraints:
+        minSelected: 1
+        maxSelected: 1
+      execute:
+        type: taskDialog
+        taskDialog:
+          config:
+            title: _("Logs")
+            startOnInit: true
+            request:
+              service: Docker
+              method: doStack
+              params:
+                ids: '{{ _selected | map(''get'', ''id'') | join('','') }}'
+                command: logs
+    - type: iconButton
+      icon: mdi:text-box-search-outline
+      tooltip: _("Follow logs")
+      enabledConstraints:
+        minSelected: 1
+        maxSelected: 1
+      execute:
+        type: taskDialog
+        taskDialog:
+          config:
+            title: _("Follow logs")
+            startOnInit: true
+            request:
+              service: Docker
+              method: doStack
+              params:
+                ids: '{{ _selected | map(''get'', ''id'') | join('','') }}'
+                command: follow
+            showCompletion: false
+    - template: edit
+      tooltip: _("Edit compose file")
+      execute:
+        type: url
+        url: /services/docker/files/edit/{{ _selected[0].fileid }}
+      enabledConstraints:
+        minSelected: 1
+        maxSelected: 1
+    - template: create
+      tooltip: _("Add compose")
+      execute:
+        type: url
+        url: /services/docker/composes/create

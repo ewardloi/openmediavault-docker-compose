@@ -1,0 +1,8 @@
+version: "1.0"
+type: navigation-item
+data:
+  path: "services.docker.networks"
+  text: _("Networks")
+  position: 25
+  icon: mdi:lan
+  url: "/services/docker/networks"

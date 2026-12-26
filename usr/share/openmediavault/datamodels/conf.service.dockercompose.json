@@ -1,0 +1,266 @@
+{
+  "type": "config",
+  "id": "conf.service.dockercompose",
+  "title": "dockercompose",
+  "queryinfo": {
+    "xpath": "//services/dockercompose",
+    "iterable": false
+  },
+  "properties": {
+    "sharedfolderref": {
+      "type": "string",
+      "oneOf": [
+        {
+          "type": "string",
+          "format": "uuidv4"
+        },
+        {
+          "type": "string",
+          "maxLength": 0
+        }
+      ]
+    },
+    "backupenable": {
+      "type": "boolean",
+      "default": false
+    },
+    "backupfrequency": {
+      "type": "string",
+      "enum": [
+        "hourly",
+        "daily",
+        "weekly",
+        "monthly",
+        "yearly",
+        "exactly"
+      ],
+      "default": "daily"
+    },
+    "backuphour": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 23,
+      "default": 3
+    },
+    "backupminute": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 59,
+      "default": 0
+    },
+    "backupweekday": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 6,
+      "default": 0
+    },
+    "backupmonthday": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 28,
+      "default": 1
+    },
+    "backupcronminute": {
+      "type": "string",
+      "pattern": "^(\\*|[0-9]+(,[0-9]+)*)$",
+      "default": "0"
+    },
+    "backupeverynminute": {
+      "type": "boolean",
+      "default": false
+    },
+    "backupcronhour": {
+      "type": "string",
+      "pattern": "^(\\*|[0-9]+(,[0-9]+)*)$",
+      "default": "3"
+    },
+    "backupeverynhour": {
+      "type": "boolean",
+      "default": false
+    },
+    "backupcrondayofmonth": {
+      "type": "string",
+      "pattern": "^(\\*|[0-9]+(,[0-9]+)*)$",
+      "default": "*"
+    },
+    "backupeveryndayofmonth": {
+      "type": "boolean",
+      "default": false
+    },
+    "backupcronmonth": {
+      "type": "string",
+      "pattern": "^(\\*|[0-9]+(,[0-9]+)*)$",
+      "default": "*"
+    },
+    "backupcrondayofweek": {
+      "type": "string",
+      "pattern": "^(\\*|[0-9]+(,[0-9]+)*)$",
+      "default": "*"
+    },
+    "backupsharedfolderref": {
+      "type": "string",
+      "oneOf": [
+        {
+          "type": "string",
+          "format": "uuidv4"
+        },
+        {
+          "type": "string",
+          "maxLength": 0
+        }
+      ]
+    },
+    "backupsubpath": {
+      "type": "string",
+      "default": ""
+    },
+    "backupstop": {
+      "type": "boolean",
+      "default": false
+    },
+    "backupimages": {
+      "type": "boolean",
+      "default": false
+    },
+    "backupvolumes": {
+      "type": "boolean",
+      "default": true
+    },
+    "backupkeep": {
+      "type": "integer",
+      "default": 2
+    },
+    "backupdelete": {
+      "type": "boolean",
+      "default": false
+    },
+    "pruneenable": {
+      "type": "boolean",
+      "default": false
+    },
+    "prunefrequency": {
+      "type": "string",
+      "enum": [
+        "hourly",
+        "daily",
+        "weekly",
+        "monthly",
+        "yearly",
+        "exactly"
+      ],
+      "default": "weekly"
+    },
+    "prunehour": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 23,
+      "default": 4
+    },
+    "pruneminute": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 59,
+      "default": 0
+    },
+    "pruneweekday": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 6,
+      "default": 0
+    },
+    "prunemonthday": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 28,
+      "default": 1
+    },
+    "prunecronminute": {
+      "type": "string",
+      "pattern": "^(\\*|[0-9]+(,[0-9]+)*)$",
+      "default": "0"
+    },
+    "pruneeverynminute": {
+      "type": "boolean",
+      "default": false
+    },
+    "prunecronhour": {
+      "type": "string",
+      "pattern": "^(\\*|[0-9]+(,[0-9]+)*)$",
+      "default": "4"
+    },
+    "pruneeverynhour": {
+      "type": "boolean",
+      "default": false
+    },
+    "prunecrondayofmonth": {
+      "type": "string",
+      "pattern": "^(\\*|[0-9]+(,[0-9]+)*)$",
+      "default": "*"
+    },
+    "pruneeveryndayofmonth": {
+      "type": "boolean",
+      "default": false
+    },
+    "prunecronmonth": {
+      "type": "string",
+      "pattern": "^(\\*|[0-9]+(,[0-9]+)*)$",
+      "default": "*"
+    },
+    "prunecrondayofweek": {
+      "type": "string",
+      "pattern": "^(\\*|[0-9]+(,[0-9]+)*)$",
+      "default": "*"
+    },
+    "prunecontainers": {
+      "type": "boolean",
+      "default": false
+    },
+    "pruneimages": {
+      "type": "string",
+      "enum": [
+        "none",
+        "dangling",
+        "all"
+      ],
+      "default": "dangling"
+    },
+    "prunenetworks": {
+      "type": "boolean",
+      "default": false
+    },
+    "prunevolumes": {
+      "type": "string",
+      "enum": [
+        "none",
+        "anonymous",
+        "all"
+      ],
+      "default": "none"
+    },
+    "prunebuildcache": {
+      "type": "boolean",
+      "default": false
+    },
+    "backupmntentref": {
+      "type": "string",
+      "oneOf": [
+        {
+          "type": "string",
+          "format": "uuidv4"
+        },
+        {
+          "type": "string",
+          "maxLength": 0
+        }
+      ]
+    },
+    "backupreldir": {
+      "type": "string",
+      "default": ""
+    },
+    "backuppath": {
+      "type": "string",
+      "default": ""
+    }
+  }
+}

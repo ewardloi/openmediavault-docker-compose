@@ -1,0 +1,6 @@
+version: "1.0"
+type: route
+data:
+  url: "/services/docker/restore"
+  title: _("Restore")
+  component: omv-services-docker-restore-tabs-page

@@ -1,0 +1,70 @@
+version: '1.0'
+type: component
+data:
+  name: omv-services-docker-networks-datatable-page
+  type: datatablePage
+  config:
+    autoReload: false
+    hasSearchField: true
+    rowId: name
+    sorters:
+    - dir: asc
+      prop: name
+    store:
+      proxy:
+        service: Docker
+        get:
+          method: getNetworksBg
+          task: true
+    columns:
+    - name: _("Name")
+      prop: name
+      flexGrow: 1
+      sortable: true
+    - name: _("Driver")
+      prop: driver
+      flexGrow: 1
+      sortable: true
+    - name: _("Scope")
+      prop: scope
+      flexGrow: 1
+      sortable: true
+    - name: _("Subnet")
+      prop: subnet
+      flexGrow: 1
+      sortable: true
+    - name: _("Containers (IP)")
+      prop: containers
+      flexGrow: 3
+      sortable: true
+      cellTemplateName: chip
+      cellTemplateConfig:
+        separator: ','
+    selectionType: multi
+    actions:
+    - template: edit
+      enabledConstraints:
+        minSelected: 1
+        maxSelected: 1
+      execute:
+        type: url
+        url: /services/docker/networks/edit/{{ _selected[0].name }}
+    - type: iconButton
+      icon: mdi:delete
+      tooltip: _("Delete")
+      enabledConstraints:
+        minSelected: 1
+      confirmationDialogConfig:
+        template: confirmation-danger
+        message: _("Delete the selected networks?")
+      execute:
+        type: request
+        request:
+          service: Docker
+          method: removeNetworks
+          params:
+            names: '{{ name }}'
+    - template: create
+      execute:
+        type: url
+        url: /services/docker/networks/create

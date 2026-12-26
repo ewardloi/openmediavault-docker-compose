@@ -1,0 +1,8 @@
+version: "1.0"
+type: navigation-item
+data:
+  path: "services.docker.containers"
+  text: _("Containers")
+  position: 20
+  icon: mdi:list-box-outline
+  url: "/services/docker/containers"

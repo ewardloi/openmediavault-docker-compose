@@ -1,0 +1,24 @@
+version: "1.0"
+type: component
+data:
+  name: omv-services-docker-settings-form-page
+  type: formPage
+  config:
+    request:
+      service: Docker
+      get:
+        method: get
+      post:
+        method: set
+    fields:
+      - type: sharedFolderSelect
+        name: sharedfolderref
+        label: _("Shared folder")
+        hasEmptyOption: true
+        hint: _("Subfolders containing compose files are found automatically.")
+    buttons:
+      - template: submit
+      - template: cancel
+        execute:
+          type: url
+          url: "/services/docker"

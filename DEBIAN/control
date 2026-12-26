@@ -1,0 +1,10 @@
+Package: openmediavault-docker-compose
+Version: 1.0.0
+Architecture: all
+Maintainer: local <root@localhost>
+Depends: openmediavault (>= 8), cron, rsync, python3, gzip
+Section: net
+Priority: optional
+Description: Lightweight Docker Compose manager for openmediavault
+ Finds compose files in a shared folder and manages them without imports.
+ Requires Docker with the compose plugin to be installed already.

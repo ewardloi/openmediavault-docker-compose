@@ -1,0 +1,8 @@
+version: '1.0'
+type: route
+data:
+  url: /services/docker/networks/edit/:name
+  title: _("Edit")
+  editing: true
+  notificationTitle: _("Updated network.")
+  component: omv-services-docker-network-edit-form-page

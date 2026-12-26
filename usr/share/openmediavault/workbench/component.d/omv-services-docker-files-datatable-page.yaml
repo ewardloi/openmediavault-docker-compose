@@ -1,0 +1,96 @@
+version: '1.0'
+type: component
+data:
+  name: omv-services-docker-files-datatable-page
+  type: datatablePage
+  config:
+    autoReload: false
+    hasSearchField: true
+    selectionType: single
+    rowId: id
+    sorters:
+    - dir: asc
+      prop: name
+    store:
+      proxy:
+        service: Docker
+        get:
+          method: getFiles
+          params:
+            parent: '{{ _parent.id | default('''') }}'
+    columns:
+    - name: _("Name")
+      prop: name
+      flexGrow: 3
+      sortable: true
+      isTreeColumn: true
+    - name: _("Permissions")
+      prop: permissions
+      flexGrow: 1
+      sortable: true
+    - name: _("Size")
+      prop: size
+      flexGrow: 1
+      sortable: true
+      cellTemplateName: binaryUnit
+    - name: _("Modified")
+      prop: modified
+      flexGrow: 1
+      sortable: true
+    actions:
+    - type: iconButton
+      icon: mdi:lock-outline
+      tooltip: _("Permissions")
+      enabledConstraints:
+        minSelected: 1
+        maxSelected: 1
+      execute:
+        type: url
+        url: /services/docker/files/permissions/{{ _selected[0].id }}
+    - type: iconButton
+      icon: mdi:folder-plus-outline
+      tooltip: _("Add folder to the selected folder")
+      enabledConstraints:
+        minSelected: 1
+        maxSelected: 1
+        constraint:
+        - operator: eq
+          arg0:
+            prop: isfolder
+          arg1: true
+      execute:
+        type: url
+        url: /services/docker/files/folder/{{ _selected[0].id }}
+    - template: create
+      tooltip: _("Add file to the selected folder")
+      enabledConstraints:
+        minSelected: 1
+        maxSelected: 1
+        constraint:
+        - operator: eq
+          arg0:
+            prop: isfolder
+          arg1: true
+      execute:
+        type: url
+        url: /services/docker/files/create/{{ _selected[0].id }}
+    - template: edit
+      execute:
+        type: url
+        url: /services/docker/files/edit/{{ _selected[0].id }}
+      enabledConstraints:
+        minSelected: 1
+        maxSelected: 1
+        constraint:
+        - operator: eq
+          arg0:
+            prop: editable
+          arg1: true
+    - type: iconButton
+      icon: mdi:collapse-all-outline
+      tooltip: _("Collapse all")
+      execute:
+        type: url
+        url: /services/docker/files/collapsed
+    treeFromRelation: parent
+    treeToRelation: id

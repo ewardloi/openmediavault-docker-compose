@@ -1,0 +1,8 @@
+version: '1.0'
+type: route
+data:
+  url: /services/docker/files/folder/:id
+  title: _("Create folder")
+  editing: true
+  notificationTitle: _("Created folder.")
+  component: omv-services-docker-folder-create-form-page

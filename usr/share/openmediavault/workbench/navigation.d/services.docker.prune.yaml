@@ -1,0 +1,8 @@
+version: '1.0'
+type: navigation-item
+data:
+  path: services.docker.prune
+  text: _("Prune")
+  position: 31
+  icon: mdi:broom
+  url: /services/docker/prune

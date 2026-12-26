@@ -1,0 +1,8 @@
+version: "1.0"
+type: navigation-item
+data:
+  path: "services.docker.files"
+  text: _("Files")
+  position: 27
+  icon: mdi:file-document-edit-outline
+  url: "/services/docker/files"

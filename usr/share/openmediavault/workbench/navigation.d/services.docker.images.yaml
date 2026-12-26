@@ -1,0 +1,8 @@
+version: "1.0"
+type: navigation-item
+data:
+  path: "services.docker.images"
+  text: _("Images")
+  position: 26
+  icon: mdi:package-variant-closed
+  url: "/services/docker/images"

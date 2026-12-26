@@ -1,0 +1,146 @@
+version: '1.0'
+type: component
+data:
+  name: omv-services-docker-restore-tabs-page
+  type: tabsPage
+  config:
+    tabs:
+    - label: _("Composes")
+      type: datatable
+      config:
+        autoReload: false
+        hasSearchField: true
+        selectionType: multi
+        rowId: name
+        sorters:
+        - dir: asc
+          prop: name
+        store:
+          proxy:
+            service: Docker
+            get:
+              method: getRestoreList
+        columns:
+        - name: _("Compose")
+          prop: name
+          flexGrow: 2
+          sortable: true
+        - name: _("Backed up")
+          prop: date
+          flexGrow: 1
+          sortable: true
+        - name: _("Volumes")
+          prop: volumes
+          flexGrow: 2
+          sortable: true
+        - name: _("Images")
+          prop: images
+          flexGrow: 3
+          sortable: true
+        actions:
+        - type: iconButton
+          icon: mdi:restore
+          tooltip: _("Restore")
+          enabledConstraints:
+            minSelected: 1
+          confirmationDialogConfig:
+            template: confirmation-danger
+            message: _("Stop the selected composes and replace their files and volume data with the backup?")
+          execute:
+            type: taskDialog
+            taskDialog:
+              config:
+                title: _("Restore")
+                startOnInit: true
+                request:
+                  service: Docker
+                  method: restoreStacks
+                  params:
+                    names: '{{ _selected | map(''get'', ''name'') | join('','') }}'
+        - type: iconButton
+          icon: mdi:delete
+          tooltip: _("Delete backup")
+          enabledConstraints:
+            minSelected: 1
+          confirmationDialogConfig:
+            template: confirmation-danger
+            message: _("Permanently delete the backups of the selected composes, including volume data? Saved images are kept.")
+          execute:
+            type: taskDialog
+            taskDialog:
+              config:
+                title: _("Delete backup")
+                startOnInit: true
+                request:
+                  service: Docker
+                  method: removeStackBackups
+                  params:
+                    names: '{{ _selected | map(''get'', ''name'') | join('','') }}'
+    - label: _("Images")
+      type: datatable
+      config:
+        autoReload: false
+        hasSearchField: true
+        selectionType: multi
+        rowId: file
+        sorters:
+        - dir: asc
+          prop: file
+        store:
+          proxy:
+            service: Docker
+            get:
+              method: getImageBackups
+        columns:
+        - name: _("Image")
+          prop: image
+          flexGrow: 3
+          sortable: true
+        - name: _("File")
+          prop: file
+          flexGrow: 3
+          sortable: true
+        - name: _("Size")
+          prop: size
+          flexGrow: 1
+          sortable: true
+        - name: _("Date")
+          prop: date
+          flexGrow: 1
+          sortable: true
+        actions:
+        - type: iconButton
+          icon: mdi:upload
+          tooltip: _("Load from backup")
+          enabledConstraints:
+            minSelected: 1
+          execute:
+            type: taskDialog
+            taskDialog:
+              config:
+                title: _("Load from backup")
+                startOnInit: true
+                request:
+                  service: Docker
+                  method: loadImages
+                  params:
+                    names: '{{ _selected | map(''get'', ''file'') | join('','') }}'
+        - type: iconButton
+          icon: mdi:delete
+          tooltip: _("Delete backup")
+          enabledConstraints:
+            minSelected: 1
+          confirmationDialogConfig:
+            template: confirmation-danger
+            message: _("Permanently delete the selected saved images? Compose restores will no longer include them.")
+          execute:
+            type: taskDialog
+            taskDialog:
+              config:
+                title: _("Delete backup")
+                startOnInit: true
+                request:
+                  service: Docker
+                  method: removeImageBackups
+                  params:
+                    names: '{{ _selected | map(''get'', ''file'') | join('','') }}'

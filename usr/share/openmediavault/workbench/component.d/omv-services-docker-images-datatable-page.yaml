@@ -1,0 +1,135 @@
+version: '1.0'
+type: component
+data:
+  name: omv-services-docker-images-datatable-page
+  type: datatablePage
+  config:
+    autoReload: false
+    hasSearchField: true
+    selectionType: multi
+    rowId: ref
+    sorters:
+    - dir: asc
+      prop: ref
+    store:
+      proxy:
+        service: Docker
+        get:
+          method: getImages
+    columns:
+    - name: _("Image")
+      prop: ref
+      flexGrow: 3
+      sortable: true
+    - name: _("ID")
+      prop: id
+      flexGrow: 1
+      sortable: true
+    - name: _("Size")
+      prop: size
+      flexGrow: 1
+      sortable: true
+    - name: _("Created")
+      prop: created
+      flexGrow: 1
+      sortable: true
+    - name: _("Used by")
+      prop: usedby
+      flexGrow: 2
+      sortable: true
+    actions:
+    - type: iconButton
+      icon: mdi:download
+      tooltip: _("Pull image")
+      execute:
+        type: formDialog
+        formDialog:
+          title: _("Pull image")
+          fields:
+          - type: textInput
+            name: name
+            label: _("Image (e.g. nginx:latest)")
+            value: ''
+            validators:
+              required: true
+          buttons:
+            submit:
+              text: _("OK")
+              execute:
+                type: taskDialog
+                taskDialog:
+                  config:
+                    title: _("Pull image")
+                    startOnInit: true
+                    request:
+                      service: Docker
+                      method: pullImage
+                      params:
+                        name: '{{ name }}'
+    - type: iconButton
+      icon: mdi:upload
+      tooltip: _("Load from backup")
+      execute:
+        type: formDialog
+        formDialog:
+          title: _("Load from backup")
+          fields:
+          - type: select
+            name: names
+            label: _("Saved images")
+            multiple: true
+            value: []
+            valueField: file
+            textField: description
+            store:
+              proxy:
+                service: Docker
+                get:
+                  method: getImageChoices
+            validators:
+              required: true
+          buttons:
+            submit:
+              text: _("Load")
+              execute:
+                type: taskDialog
+                taskDialog:
+                  config:
+                    title: _("Load from backup")
+                    startOnInit: true
+                    request:
+                      service: Docker
+                      method: loadImages
+                      params:
+                        names: '{{ names }}'
+    - type: iconButton
+      icon: mdi:backup-restore
+      tooltip: _("Back up")
+      enabledConstraints:
+        minSelected: 1
+      execute:
+        type: taskDialog
+        taskDialog:
+          config:
+            title: _("Back up")
+            startOnInit: true
+            request:
+              service: Docker
+              method: backupImages
+              params:
+                names: '{{ _selected | map(''get'', ''ref'') | join('','') }}'
+    - type: iconButton
+      icon: mdi:delete
+      tooltip: _("Delete")
+      enabledConstraints:
+        minSelected: 1
+      confirmationDialogConfig:
+        template: confirmation-danger
+        message: _("Delete the selected images?")
+      execute:
+        type: request
+        request:
+          service: Docker
+          method: removeImages
+          params:
+            names: '{{ ref }}'

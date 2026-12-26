@@ -1,0 +1,19 @@
+#!/bin/sh
+set -e
+. /etc/default/openmediavault
+. /usr/share/openmediavault/scripts/helper-functions
+
+if [ "$1" = "remove" ] || [ "$1" = "purge" ]; then
+    rm -f /etc/cron.d/openmediavault-docker-compose-backup /etc/cron.d/openmediavault-docker-compose-prune
+fi
+
+if [ "$1" = "purge" ]; then
+    rm -rf /var/lib/openmediavault-docker-compose
+    omv_config_delete "/config/services/dockercompose"
+fi
+
+if [ "$1" = "remove" ] && [ -f /var/www/openmediavault/index.html ]; then
+    sed -i 's#<script src="omv-docker-compose\.js[^"]*" defer></script>##g' /var/www/openmediavault/index.html
+fi
+
+exit 0

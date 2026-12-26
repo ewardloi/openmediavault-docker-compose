@@ -1,0 +1,224 @@
+#!/usr/bin/env python3
+"""Restores or deletes compose backups and saved images."""
+import fcntl
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+import openmediavault.rpc
+
+OPS_LOCK = os.environ.get("OMV_DOCKER_OPS_LOCK", "/run/omv-docker-compose-ops.lock")
+FILES = ["compose.yaml", "compose.yml", "docker-compose.yaml", "docker-compose.yml"]
+
+
+def run(args, cwd=None, check=True):
+    print("$ " + " ".join(args), flush=True)
+    subprocess.run(args, cwd=cwd, check=check)
+
+
+def output(args):
+    return subprocess.run(args, stdout=subprocess.PIPE, text=True, check=True).stdout
+
+
+def below(root, rel):
+    path = os.path.realpath(os.path.join(root, rel))
+    if os.path.commonpath([path, root]) != root:
+        raise RuntimeError("Invalid path in the backup: %s" % rel)
+    return path
+
+
+def load_image(meta, filename, ref, image_id):
+    path = os.path.join(meta, "images", os.path.basename(filename))
+    run(["docker", "load", "-i", path])
+    if image_id and "@" not in ref and not ref.startswith("sha256:"):
+        run(["docker", "tag", image_id, ref])
+
+
+def check_volume(name, directory):
+    """A volume must not be overwritten while another compose uses it."""
+    ids = output(["docker", "ps", "-q", "--filter", "volume=" + name]).split()
+    for c in json.loads(output(["docker", "inspect"] + ids)) if ids else []:
+        owner = (c["Config"].get("Labels") or {}).get("com.docker.compose.project.working_dir", "")
+        if os.path.realpath(owner or "/") != directory:
+            raise RuntimeError("Volume %s is used by %s, stop it first." % (name, c["Name"].lstrip("/")))
+
+
+def restore_volume(meta, name, project):
+    found = subprocess.run(["docker", "volume", "inspect", name],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if found.returncode != 0:
+        args = ["docker", "volume", "create"]
+        if name.startswith(project + "_"):
+            args += ["--label", "com.docker.compose.project=" + project,
+                     "--label", "com.docker.compose.volume=" + name[len(project) + 1:]]
+        run(args + [name])
+    mountpoint = json.loads(output(["docker", "volume", "inspect", name]))[0]["Mountpoint"]
+    run(["rsync", "-aH", "--numeric-ids", "--delete",
+         os.path.join(meta, "volumes", name) + "/", mountpoint + "/"])
+
+
+def restore_stack(plan, meta, key):
+    with open(os.path.join(meta, "stacks.json")) as f:
+        entry = json.load(f)[key]
+    rel = entry["rel"]
+    saved = below(plan["target"], rel)
+    directory = below(plan["source"], rel)
+
+    if not any(os.path.isfile(os.path.join(saved, name)) for name in FILES):
+        raise RuntimeError("No compose file in the backup: %s" % saved)
+    for name in entry["volumes"]:
+        if name != os.path.basename(name) or name.startswith((".", "-")) or \
+                not os.path.isdir(os.path.join(meta, "volumes", name)):
+            raise RuntimeError("Volume is missing in the backup: %s" % name)
+        check_volume(name, directory)
+    images = [i for i in entry["images"] if i["file"]]
+    for image in images:
+        if not os.path.isfile(os.path.join(meta, "images", os.path.basename(image["file"]))):
+            raise RuntimeError("Saved image is missing: %s" % image["file"])
+
+    for image in images:
+        load_image(meta, image["file"], image["ref"], image["id"])
+    if any(os.path.isfile(os.path.join(directory, name)) for name in FILES):
+        run(["docker", "compose", "stop"], cwd=directory, check=False)
+    os.makedirs(directory, exist_ok=True)
+    args = ["rsync", "-aH", "--numeric-ids"]
+    if rel:
+        args.append("--delete")
+    else:
+        args += ["--exclude=/.omv-docker", "--exclude=/.omv-docker-backup", "--exclude=/lost+found"]
+    run(args + [saved + "/", directory + "/"])
+    if entry["volumes"]:
+        project = json.loads(subprocess.run(
+            ["docker", "compose", "config", "--format", "json"], cwd=directory,
+            stdout=subprocess.PIPE, text=True, check=True).stdout)["name"]
+        for name in entry["volumes"]:
+            restore_volume(meta, name, project)
+    run(["docker", "compose", "up", "-d", "--force-recreate", "--remove-orphans"], cwd=directory)
+
+
+def read_json(path):
+    if not os.path.exists(path):
+        return {}
+    with open(path) as f:
+        return json.load(f)
+
+
+def write_json(path, data):
+    with open(path + ".part", "w") as f:
+        json.dump(data, f, indent=1)
+    os.replace(path + ".part", path)
+
+
+def remove_tree(path, keep):
+    """Removes path, but not the folders in keep. Symlinks are never followed."""
+    with os.scandir(path) as entries:
+        for item in list(entries):
+            if item.path in keep:
+                continue
+            if not item.is_dir(follow_symlinks=False):
+                os.unlink(item.path)
+            elif any(k.startswith(item.path + os.sep) for k in keep):
+                remove_tree(item.path, keep)
+            else:
+                shutil.rmtree(item.path)
+    if not os.listdir(path):
+        os.rmdir(path)
+
+
+def delete_stack(plan, meta, key):
+    """Deletes the files and volumes of one compose backup. Saved images stay."""
+    manifest_file = os.path.join(meta, "stacks.json")
+    manifest = read_json(manifest_file)
+    entry = manifest.pop(key)
+    rel = entry["rel"]
+    target = os.path.realpath(plan["target"])
+    saved = os.path.normpath(os.path.join(target, rel))
+    if os.path.realpath(saved) != saved or os.path.commonpath([saved, target]) != target \
+            or os.path.commonpath([saved, meta]) == meta:
+        raise RuntimeError("Invalid path in the backup: %s" % rel)
+
+    write_json(manifest_file, manifest)
+
+    used = {name for other in manifest.values() for name in other.get("volumes", [])}
+    for name in entry.get("volumes", []):
+        path = os.path.join(meta, "volumes", name)
+        if name == os.path.basename(name) and not name.startswith((".", "-")) \
+                and name not in used and os.path.isdir(path) and not os.path.islink(path):
+            print("Deleting volume copy %s" % name, flush=True)
+            shutil.rmtree(path)
+
+    others = [os.path.normpath(os.path.join(target, o["rel"])) for o in manifest.values() if o["rel"]]
+    parents = [o for o in others if saved.startswith(o + os.sep)]
+    if rel and parents:
+        print("Files are part of the backup of %s and are kept." % os.path.relpath(parents[0], target))
+    elif not rel:
+        with os.scandir(target) as entries:
+            for item in list(entries):
+                if item.name != ".omv-docker-backup" and not item.is_dir(follow_symlinks=False):
+                    os.unlink(item.path)
+    elif os.path.isdir(saved):
+        print("Deleting %s" % saved, flush=True)
+        remove_tree(saved, {o for o in others if o.startswith(saved + os.sep)})
+        parent = os.path.dirname(saved)
+        while parent != target and os.path.isdir(parent) and not os.listdir(parent):
+            os.rmdir(parent)
+            parent = os.path.dirname(parent)
+
+
+def delete_image(meta, filename):
+    filename = os.path.basename(filename)
+    path = os.path.join(meta, "images", filename)
+    if not filename.endswith(".tar.gz") or not os.path.isfile(path):
+        raise RuntimeError("Saved image not found: %s" % filename)
+
+    manifest_file = os.path.join(meta, "stacks.json")
+    manifest = read_json(manifest_file)
+    for key, entry in manifest.items():
+        for image in entry.get("images", []):
+            if image.get("file") == filename:
+                print("Compose %s no longer has a saved copy of %s." % (key, image["ref"]))
+                image["file"] = ""
+    if manifest:
+        write_json(manifest_file, manifest)
+
+    index_file = os.path.join(meta, "images.json")
+    index = read_json(index_file)
+    if index.pop(filename, None) is not None:
+        write_json(index_file, index)
+    os.unlink(path)
+    print("Deleted %s" % filename)
+
+
+def main():
+    if len(sys.argv) != 3 or sys.argv[1] not in ("stack", "image", "delete-stack", "delete-image"):
+        print("Usage: omv-docker-compose-restore stack|image|delete-stack|delete-image NAME", file=sys.stderr)
+        return 2
+    mode, name = sys.argv[1:]
+    try:
+        plan = openmediavault.rpc.call("Docker", "getRestorePlan")
+        meta = os.path.join(plan["target"], ".omv-docker")
+        with open(OPS_LOCK, "w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            if mode == "stack":
+                restore_stack(plan, meta, name)
+            elif mode == "delete-stack":
+                delete_stack(plan, meta, name)
+            elif mode == "delete-image":
+                delete_image(meta, name)
+            else:
+                index = {}
+                if os.path.exists(os.path.join(meta, "images.json")):
+                    with open(os.path.join(meta, "images.json")) as f:
+                        index = json.load(f)
+                info = index.get(name, {})
+                load_image(meta, name, info.get("ref", "sha256:"), info.get("id"))
+    except Exception as e:
+        print("Failed: %s" % e, file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

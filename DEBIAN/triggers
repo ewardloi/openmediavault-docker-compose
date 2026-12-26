@@ -1,0 +1,3 @@
+activate restart-engined
+activate update-workbench
+interest-noawait /var/www/openmediavault/index.html

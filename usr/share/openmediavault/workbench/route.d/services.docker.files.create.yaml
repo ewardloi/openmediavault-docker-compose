@@ -1,0 +1,8 @@
+version: '1.0'
+type: route
+data:
+  url: /services/docker/files/create/:id
+  title: _("Create")
+  editing: true
+  notificationTitle: _("Created file.")
+  component: omv-services-docker-file-create-form-page

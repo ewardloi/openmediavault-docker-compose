@@ -1,0 +1,8 @@
+version: "1.0"
+type: navigation-item
+data:
+  path: "services.docker.registries"
+  text: _("Registries")
+  position: 32
+  icon: mdi:database-outline
+  url: "/services/docker/registries"

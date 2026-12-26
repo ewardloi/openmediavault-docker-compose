@@ -1,0 +1,6 @@
+version: "1.0"
+type: route
+data:
+  url: "/services/docker/registries"
+  title: _("Registries")
+  component: omv-services-docker-registries-datatable-page

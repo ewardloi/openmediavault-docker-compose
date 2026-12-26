@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+"""Removes unused Docker objects according to the plugin settings."""
+import fcntl
+import os
+import subprocess
+import sys
+import time
+
+import openmediavault.rpc
+
+LOG = os.environ.get("OMV_DOCKER_PRUNE_LOG", "/var/log/openmediavault-docker-compose-prune.log")
+OPS_LOCK = os.environ.get("OMV_DOCKER_OPS_LOCK", "/run/omv-docker-compose-ops.lock")
+
+
+def log(message, error=False):
+    line = "%s %s" % (time.strftime("%Y-%m-%d %H:%M:%S"), message)
+    with open(LOG, "a") as f:
+        f.write(line + "\n")
+    try:
+        print(line, file=sys.stderr if error else sys.stdout, flush=True)
+    except OSError:
+        pass
+
+
+def main():
+    if os.path.exists(LOG) and os.path.getsize(LOG) > 1024 * 1024:
+        os.replace(LOG, LOG + ".1")
+    failed = False
+    try:
+        with open(OPS_LOCK, "w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            commands = openmediavault.rpc.call("Docker", "getPrunePlan")
+            if not commands:
+                log("Nothing is selected for pruning.")
+            for command in commands:
+                args = ["docker"] + command
+                log("$ " + " ".join(args))
+                result = subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                        text=True, errors="replace")
+                if result.stdout.strip():
+                    log(result.stdout.strip(), error=result.returncode != 0)
+                failed = failed or result.returncode != 0
+    except Exception as e:
+        log("Prune failed: %s" % e, error=True)
+        return 1
+    log("Prune finished with errors." if failed else "Prune finished.")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

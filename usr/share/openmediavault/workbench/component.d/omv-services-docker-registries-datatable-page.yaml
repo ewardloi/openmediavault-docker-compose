@@ -1,0 +1,129 @@
+version: '1.0'
+type: component
+data:
+  name: omv-services-docker-registries-datatable-page
+  type: datatablePage
+  config:
+    autoReload: false
+    hasSearchField: true
+    selectionType: multi
+    rowId: server
+    sorters:
+    - dir: asc
+      prop: server
+    store:
+      proxy:
+        service: Docker
+        get:
+          method: getRegistries
+    columns:
+    - name: _("Server")
+      prop: server
+      flexGrow: 3
+      sortable: true
+    - name: _("User")
+      prop: username
+      flexGrow: 2
+      sortable: true
+    - name: _("Status")
+      prop: status
+      flexGrow: 1
+      sortable: true
+    actions:
+    - type: iconButton
+      icon: mdi:plus
+      tooltip: _("Add registry")
+      execute:
+        type: formDialog
+        formDialog:
+          title: _("Add registry")
+          fields:
+          - type: textInput
+            name: server
+            label: _("Server (e.g. ghcr.io, docker.io)")
+            value: ''
+            validators:
+              required: true
+          - type: textInput
+            name: username
+            label: _("User name")
+            value: ''
+          - type: passwordInput
+            name: password
+            label: _("Password or token")
+            value: ''
+          buttons:
+            submit:
+              text: _("OK")
+              execute:
+                type: request
+                request:
+                  service: Docker
+                  method: addRegistry
+    - type: iconButton
+      icon: mdi:login
+      tooltip: _("Log in")
+      enabledConstraints:
+        minSelected: 1
+        maxSelected: 1
+      execute:
+        type: formDialog
+        formDialog:
+          title: _("Log in")
+          fields:
+          - type: textInput
+            name: server
+            value: '{{ _selected[0].server }}'
+            hidden: true
+          - type: textInput
+            name: username
+            label: _("User name")
+            value: ''
+            validators:
+              required: true
+          - type: passwordInput
+            name: password
+            label: _("Password or token")
+            value: ''
+            validators:
+              required: true
+          buttons:
+            submit:
+              text: _("OK")
+              execute:
+                type: request
+                request:
+                  service: Docker
+                  method: loginRegistry
+    - type: iconButton
+      icon: mdi:logout
+      tooltip: _("Log out")
+      enabledConstraints:
+        minSelected: 1
+        maxSelected: 1
+      confirmationDialogConfig:
+        template: confirmation-danger
+        message: _("Log out from this registry?")
+      execute:
+        type: request
+        request:
+          service: Docker
+          method: logoutRegistry
+          params:
+            server: '{{ _selected[0].server }}'
+    - type: iconButton
+      icon: mdi:delete
+      tooltip: _("Remove")
+      enabledConstraints:
+        minSelected: 1
+        maxSelected: 1
+      confirmationDialogConfig:
+        template: confirmation-danger
+        message: _("Log out and remove this registry?")
+      execute:
+        type: request
+        request:
+          service: Docker
+          method: removeRegistries
+          params:
+            server: '{{ _selected[0].server }}'

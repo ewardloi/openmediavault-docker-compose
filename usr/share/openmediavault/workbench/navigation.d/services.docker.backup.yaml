@@ -1,0 +1,8 @@
+version: "1.0"
+type: navigation-item
+data:
+  path: "services.docker.backup"
+  text: _("Backup")
+  position: 28
+  icon: mdi:backup-restore
+  url: "/services/docker/backup"

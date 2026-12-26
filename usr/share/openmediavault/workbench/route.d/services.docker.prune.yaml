@@ -1,0 +1,7 @@
+version: '1.0'
+type: route
+data:
+  url: /services/docker/prune
+  title: _("Prune")
+  editing: true
+  component: omv-services-docker-prune-form-page

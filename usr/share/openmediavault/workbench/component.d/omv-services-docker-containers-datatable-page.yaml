@@ -1,0 +1,183 @@
+version: '1.0'
+type: component
+data:
+  name: omv-services-docker-containers-datatable-page
+  type: datatablePage
+  config:
+    autoReload: false
+    hasSearchField: true
+    selectionType: multi
+    rowId: name
+    sorters:
+    - dir: asc
+      prop: name
+    store:
+      proxy:
+        service: Docker
+        get:
+          method: getContainersBg
+          task: true
+    columns:
+    - name: _("Name")
+      prop: name
+      flexGrow: 1
+      sortable: true
+    - name: _("Compose")
+      prop: stack
+      flexGrow: 1
+      sortable: true
+    - name: _("State")
+      prop: state
+      flexGrow: 1
+      sortable: true
+      cellTemplateName: chip
+      cellTemplateConfig:
+        map:
+          running:
+            value: _("Running")
+            class: omv-background-color-pair-green
+          exited:
+            value: _("Exited")
+            class: omv-background-color-pair-yellow
+          restarting:
+            value: _("Restarting")
+            class: omv-background-color-pair-red
+          paused:
+            value: _("Paused")
+            class: omv-background-color-pair-blue
+          created:
+            value: _("Created")
+            class: omv-background-color-pair-blue
+    - name: _("CPU")
+      prop: cpu
+      flexGrow: 1
+      sortable: true
+    - name: _("Memory")
+      prop: mem
+      flexGrow: 1
+      sortable: true
+    - name: _("Uptime")
+      prop: status
+      flexGrow: 1
+      sortable: true
+    - name: _("Networks / IP")
+      prop: networks
+      flexGrow: 2
+      sortable: true
+      cellTemplateName: chip
+      cellTemplateConfig:
+        separator: ','
+    - name: _("Image")
+      prop: image
+      flexGrow: 1
+      sortable: true
+    - name: _("Ports")
+      prop: ports
+      flexGrow: 1
+      sortable: true
+    actions:
+    - type: iconButton
+      icon: mdi:play
+      tooltip: _("Start")
+      enabledConstraints:
+        minSelected: 1
+      execute:
+        type: taskDialog
+        taskDialog:
+          config:
+            title: _("Start")
+            startOnInit: true
+            request:
+              service: Docker
+              method: doContainer
+              params:
+                names: '{{ _selected | map(''get'', ''name'') | join('','') }}'
+                command: start
+    - type: iconButton
+      icon: stop
+      tooltip: _("Stop")
+      enabledConstraints:
+        minSelected: 1
+      execute:
+        type: taskDialog
+        taskDialog:
+          config:
+            title: _("Stop")
+            startOnInit: true
+            request:
+              service: Docker
+              method: doContainer
+              params:
+                names: '{{ _selected | map(''get'', ''name'') | join('','') }}'
+                command: stop
+    - type: iconButton
+      icon: mdi:restart
+      tooltip: _("Restart")
+      enabledConstraints:
+        minSelected: 1
+      execute:
+        type: taskDialog
+        taskDialog:
+          config:
+            title: _("Restart")
+            startOnInit: true
+            request:
+              service: Docker
+              method: doContainer
+              params:
+                names: '{{ _selected | map(''get'', ''name'') | join('','') }}'
+                command: restart
+    - type: iconButton
+      icon: mdi:download-network-outline
+      tooltip: _("Pull image")
+      enabledConstraints:
+        minSelected: 1
+      execute:
+        type: taskDialog
+        taskDialog:
+          config:
+            title: _("Pull image")
+            startOnInit: true
+            request:
+              service: Docker
+              method: doContainer
+              params:
+                names: '{{ _selected | map(''get'', ''name'') | join('','') }}'
+                command: pull
+    - type: iconButton
+      icon: mdi:file-document-outline
+      tooltip: _("Logs")
+      enabledConstraints:
+        minSelected: 1
+        maxSelected: 1
+      execute:
+        type: taskDialog
+        taskDialog:
+          config:
+            title: _("Logs")
+            startOnInit: true
+            request:
+              service: Docker
+              method: doContainer
+              params:
+                names: '{{ _selected | map(''get'', ''name'') | join('','') }}'
+                command: logs
+    - type: iconButton
+      icon: mdi:text-box-search-outline
+      tooltip: _("Follow logs")
+      enabledConstraints:
+        minSelected: 1
+        maxSelected: 1
+      execute:
+        type: taskDialog
+        taskDialog:
+          config:
+            title: _("Follow logs")
+            startOnInit: true
+            request:
+              service: Docker
+              method: doContainer
+              params:
+                names: '{{ _selected | map(''get'', ''name'') | join('','') }}'
+                command: follow
+            showCompletion: false

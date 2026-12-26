@@ -1,0 +1,37 @@
+version: '1.0'
+type: component
+data:
+  name: omv-services-docker-folder-create-form-page
+  type: formPage
+  config:
+    request:
+      service: Docker
+      get:
+        method: getFolder
+        params:
+          id: '{{ _routeParams.id }}'
+      post:
+        method: createFolder
+    fields:
+    - type: hidden
+      name: id
+    - type: textInput
+      name: folder
+      label: _("Folder")
+      readonly: true
+      submitValue: false
+    - type: textInput
+      name: filename
+      label: _("Folder name")
+      value: ''
+      validators:
+        required: true
+    buttons:
+    - template: submit
+      execute:
+        type: url
+        url: /services/docker/files
+    - template: cancel
+      execute:
+        type: url
+        url: /services/docker/files

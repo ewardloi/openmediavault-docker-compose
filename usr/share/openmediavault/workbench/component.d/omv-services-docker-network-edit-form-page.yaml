@@ -1,0 +1,296 @@
+version: '1.0'
+type: component
+data:
+  name: omv-services-docker-network-edit-form-page
+  type: formPage
+  config:
+    request:
+      service: Docker
+      get:
+        method: getNetwork
+        params:
+          name: '{{ _routeParams.name }}'
+      post:
+        method: updateNetwork
+    fields:
+    - type: textInput
+      name: name
+      label: _("Name")
+      value: ''
+      readonly: true
+      hint: _("Saving recreates the network and reconnects its containers.")
+      validators:
+        required: true
+    - type: select
+      name: driver
+      label: _("Driver")
+      value: bridge
+      store:
+        data:
+        - - bridge
+          - bridge
+        - - macvlan
+          - macvlan
+        - - ipvlan
+          - ipvlan
+        - - overlay
+          - overlay
+      hint: _("macvlan and ipvlan put containers into your LAN. overlay needs Docker Swarm.")
+    - type: select
+      name: parent
+      label: _("Parent interface")
+      value: ''
+      valueField: name
+      textField: name
+      store:
+        proxy:
+          service: Docker
+          get:
+            method: getInterfaces
+      modifiers:
+      - type: visible
+        constraint:
+          operator: or
+          arg0:
+            operator: eq
+            arg0:
+              prop: driver
+            arg1: 'macvlan'
+          arg1:
+            operator: eq
+            arg0:
+              prop: driver
+            arg1: 'ipvlan'
+    - type: numberInput
+      name: vlan
+      label: _("VLAN ID")
+      value: ''
+      hint: _("Optional, uses the tagged sub-interface, for example eth0.20.")
+      validators:
+        min: 0
+        max: 4094
+        patternType: integer
+      modifiers:
+      - type: visible
+        constraint:
+          operator: or
+          arg0:
+            operator: eq
+            arg0:
+              prop: driver
+            arg1: 'macvlan'
+          arg1:
+            operator: eq
+            arg0:
+              prop: driver
+            arg1: 'ipvlan'
+    - type: select
+      name: macvlanmode
+      label: _("macvlan mode")
+      value: bridge
+      store:
+        data:
+        - - bridge
+          - bridge
+        - - vepa
+          - vepa
+        - - passthru
+          - passthru
+        - - private
+          - private
+      modifiers:
+      - type: visible
+        constraint:
+          operator: eq
+          arg0:
+            prop: driver
+          arg1: macvlan
+    - type: select
+      name: ipvlanmode
+      label: _("ipvlan mode")
+      value: l2
+      store:
+        data:
+        - - l2
+          - l2
+        - - l3
+          - l3
+        - - l3s
+          - l3s
+      modifiers:
+      - type: visible
+        constraint:
+          operator: eq
+          arg0:
+            prop: driver
+          arg1: ipvlan
+    - type: select
+      name: ipvlanflag
+      label: _("ipvlan flag")
+      value: bridge
+      store:
+        data:
+        - - bridge
+          - bridge
+        - - private
+          - private
+        - - vepa
+          - vepa
+      modifiers:
+      - type: visible
+        constraint:
+          operator: eq
+          arg0:
+            prop: driver
+          arg1: ipvlan
+    - type: checkbox
+      name: ipv4
+      label: _("Enable IPv4")
+      value: true
+    - type: textInput
+      name: subnet
+      label: _("IPv4 subnet")
+      value: ''
+      hint: '_("For example 192.168.1.0/24. Empty: Docker chooses one.")'
+      modifiers: &ipv4only
+      - type: visible
+        constraint:
+          operator: eq
+          arg0:
+            prop: ipv4
+          arg1: true
+    - type: textInput
+      name: gateway
+      label: _("IPv4 gateway")
+      value: ''
+      hint: _("For macvlan use the address of your router.")
+      modifiers: *ipv4only
+    - type: textInput
+      name: iprange
+      label: _("IPv4 range")
+      value: ''
+      hint: _("Containers get addresses from this part only, for example 192.168.1.192/27.")
+      modifiers: *ipv4only
+    - type: checkbox
+      name: ipv6
+      label: _("Enable IPv6")
+      value: false
+    - type: textInput
+      name: subnet6
+      label: _("IPv6 subnet")
+      value: ''
+      hint: _("For example fd00:dead:beef::/64.")
+      modifiers: &ipv6only
+      - type: visible
+        constraint:
+          operator: eq
+          arg0:
+            prop: ipv6
+          arg1: true
+    - type: textInput
+      name: gateway6
+      label: _("IPv6 gateway")
+      value: ''
+      modifiers: *ipv6only
+    - type: textInput
+      name: iprange6
+      label: _("IPv6 range")
+      value: ''
+      modifiers: *ipv6only
+    - type: textarea
+      name: auxaddress
+      label: _("Reserved addresses")
+      value: ''
+      rows: 3
+      hint: _("One name=address per line, Docker will not assign them.")
+    - type: checkbox
+      name: internal
+      label: _("Internal")
+      value: false
+      hint: _("No access to the outside.")
+    - type: checkbox
+      name: attachable
+      label: _("Attachable")
+      value: false
+      hint: _("Standalone containers may join a swarm network.")
+      modifiers:
+      - type: visible
+        constraint:
+          operator: eq
+          arg0:
+            prop: driver
+          arg1: overlay
+    - type: checkbox
+      name: ingress
+      label: _("Ingress")
+      value: false
+      hint: _("Swarm routing mesh network.")
+      modifiers:
+      - type: visible
+        constraint:
+          operator: eq
+          arg0:
+            prop: driver
+          arg1: overlay
+    - type: numberInput
+      name: mtu
+      label: MTU
+      value: ''
+      validators:
+        min: 0
+        max: 65535
+        patternType: integer
+    - type: textarea
+      name: options
+      label: _("Driver options")
+      value: ''
+      rows: 3
+      hint: _("One key=value per line, for example com.docker.network.bridge.name=br-lan.")
+    - type: textarea
+      name: labels
+      label: _("Labels")
+      value: ''
+      rows: 3
+      hint: _("One key=value per line.")
+    - type: textInput
+      name: ipamdriver
+      label: _("IPAM driver")
+      value: ''
+      hint: '_("Empty: default.")'
+    - type: textarea
+      name: ipamoptions
+      label: _("IPAM options")
+      value: ''
+      rows: 3
+      hint: _("One key=value per line.")
+    - type: select
+      name: scope
+      label: _("Scope")
+      value: ''
+      store:
+        data:
+        - - ''
+          - default
+        - - local
+          - local
+        - - swarm
+          - swarm
+    - type: checkbox
+      name: configonly
+      label: _("Configuration only")
+      value: false
+      hint: _("Creates a template for other networks.")
+    - type: textInput
+      name: configfrom
+      label: _("Copy configuration from")
+      value: ''
+      hint: _("Name of a configuration only network.")
+    buttons:
+    - template: submit
+      execute:
+        type: url
+        url: /services/docker/networks
+    - template: cancel
+      execute:
+        type: url
+        url: /services/docker/networks

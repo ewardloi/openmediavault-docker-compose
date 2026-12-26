@@ -1,0 +1,8 @@
+version: '1.0'
+type: navigation-item
+data:
+  path: services.docker.composes
+  text: _("Composes")
+  position: 10
+  icon: mdi:layers-outline
+  url: /services/docker/composes

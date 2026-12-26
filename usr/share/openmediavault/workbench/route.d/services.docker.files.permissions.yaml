@@ -1,0 +1,8 @@
+version: '1.0'
+type: route
+data:
+  url: /services/docker/files/permissions/:id
+  title: _("Permissions")
+  editing: true
+  notificationTitle: _("Changed permissions.")
+  component: omv-services-docker-file-permissions-form-page

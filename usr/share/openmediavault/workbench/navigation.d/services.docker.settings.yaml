@@ -1,0 +1,8 @@
+version: "1.0"
+type: navigation-item
+data:
+  path: "services.docker.settings"
+  text: _("Settings")
+  position: 33
+  icon: settings
+  url: "/services/docker/settings"

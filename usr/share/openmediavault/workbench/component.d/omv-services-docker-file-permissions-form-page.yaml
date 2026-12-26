@@ -1,0 +1,85 @@
+version: '1.0'
+type: component
+data:
+  name: omv-services-docker-file-permissions-form-page
+  type: formPage
+  config:
+    request:
+      service: Docker
+      get:
+        method: getPermissions
+        params:
+          id: '{{ _routeParams.id }}'
+      post:
+        method: setPermissions
+    fields:
+    - type: hidden
+      name: id
+    - type: hidden
+      name: isfolder
+    - type: textInput
+      name: name
+      label: _("Path")
+      readonly: true
+      submitValue: false
+    - type: textInput
+      name: mode
+      label: _("Mode")
+      value: ''
+      hint: _("Octal, for example 0600 (owner only), 0644 (everyone reads), 0755 (executable script).")
+      validators:
+        required: true
+        pattern:
+          pattern: ^0?[0-7]{3}$
+          errorData: _("Use 3 digits from 0 to 7, for example 0644.")
+    - type: textInput
+      name: owner
+      label: _("Owner")
+      value: ''
+      validators: &id001
+        required: true
+      hint: _("User name or numeric UID.")
+    - type: textInput
+      name: group
+      label: _("Group")
+      value: ''
+      validators: *id001
+      hint: _("Group name or numeric GID.")
+    - type: checkbox
+      name: recursive
+      label: _("Apply to everything inside")
+      value: false
+      hint: _("Owner, group and mode are set on all subfolders, owner and group also on all files. This cannot be undone.")
+      modifiers:
+      - type: visible
+        constraint: &id002
+          operator: truthy
+          arg0:
+            prop: isfolder
+    - type: textInput
+      name: filemode
+      label: _("Mode of files inside")
+      value: ''
+      hint: '_("For example 0644. Empty: files keep their mode.")'
+      validators:
+        pattern:
+          pattern: ^(0?[0-7]{3})?$
+          errorData: _("Use 3 digits from 0 to 7, for example 0644.")
+      modifiers:
+      - type: visible
+        constraint:
+          operator: and
+          arg0: *id002
+          arg1:
+            operator: truthy
+            arg0:
+              prop: recursive
+    buttons:
+    - template: submit
+      execute:
+        type: url
+        url: /services/docker/files
+    - template: cancel
+      execute:
+        type: url
+        url: /services/docker/files

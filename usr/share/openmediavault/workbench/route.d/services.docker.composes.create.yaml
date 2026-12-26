@@ -1,0 +1,7 @@
+version: '1.0'
+type: route
+data:
+  url: /services/docker/composes/create
+  title: _("Create")
+  notificationTitle: _("Created compose.")
+  component: omv-services-docker-compose-create-form-page
