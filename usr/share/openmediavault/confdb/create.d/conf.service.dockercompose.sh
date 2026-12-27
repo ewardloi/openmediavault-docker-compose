@@ -4,18 +4,13 @@ set -e
 . /usr/share/openmediavault/scripts/helper-functions
 path="/config/services/dockercompose"
 
-old="/config/services/docker"
 if ! omv_config_exists "${path}"; then
     omv_config_add_node "/config/services" "dockercompose"
 fi
 
 add() {
     if ! omv_config_exists "${path}/$1"; then
-        value="$2"
-        if omv_config_exists "${old}/$1"; then
-            value="$(omv_config_get "${old}/$1")"
-        fi
-        omv_config_add_key "${path}" "$1" "${value}"
+        omv_config_add_key "${path}" "$1" "$2"
     fi
 }
 
@@ -34,8 +29,6 @@ add backupcrondayofmonth "*"
 add backupeveryndayofmonth "0"
 add backupcronmonth "*"
 add backupcrondayofweek "*"
-add backupsharedfolderref ""
-add backupsubpath ""
 add backupstop "0"
 add backupdelete "0"
 add pruneenable "0"
@@ -63,5 +56,11 @@ add backuppath ""
 add backupimages "0"
 add backupkeep "2"
 add backupvolumes "1"
+
+for key in backupsharedfolderref backupsubpath; do
+    if omv_config_exists "${path}/${key}"; then
+        omv_config_delete "${path}/${key}"
+    fi
+done
 
 exit 0

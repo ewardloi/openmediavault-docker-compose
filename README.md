@@ -31,7 +31,7 @@ repository metadata and other development files out of the package.
 On an openmediavault system, install the built package with:
 
 ```sh
-sudo apt install ./openmediavault-docker-compose_1.0.0_all.deb
+sudo apt install ./openmediavault-docker-compose_8.0.4.deb
 ```
 
 Replace the version in the filename if the version in `DEBIAN/control` changes.

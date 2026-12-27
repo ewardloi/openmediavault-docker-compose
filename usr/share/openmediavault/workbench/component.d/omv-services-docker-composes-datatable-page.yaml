@@ -49,8 +49,8 @@ data:
       prop: containers
       flexGrow: 1
       sortable: true
-    - name: _("Containers / IP")
-      prop: ips
+    - name: _("Containers")
+      prop: names
       flexGrow: 2
       sortable: true
       cellTemplateName: chip

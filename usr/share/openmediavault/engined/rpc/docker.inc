@@ -172,7 +172,7 @@ class OMVRpcServiceDocker extends \OMV\Rpc\ServiceAbstract
         return $result;
     }
 
-    /** Returns [container => [network => ip]], the ip may be empty. */
+    /** Returns [container => [network => "ipv4 / ipv6"]], may be empty. */
     private function listAddresses(array $names)
     {
         if (empty($names)) {
@@ -189,30 +189,17 @@ class OMVRpcServiceDocker extends \OMV\Rpc\ServiceAbstract
             $name = ltrim($f[0], "/");
             foreach (json_decode($f[1], true) ?: [] as $network => $n) {
                 // Stopped containers only have the static address, if any.
-                $ip = ($n["IPAddress"] ?? "") ?: ($n["IPAMConfig"]["IPv4Address"] ?? "");
-                $ip = $ip ?: (($n["GlobalIPv6Address"] ?? "") ?: ($n["IPAMConfig"]["IPv6Address"] ?? ""));
-                $result[$name][$network] = $ip;
+                $result[$name][$network] = $this->joinAddresses(
+                    ($n["IPAddress"] ?? "") ?: ($n["IPAMConfig"]["IPv4Address"] ?? ""),
+                    ($n["GlobalIPv6Address"] ?? "") ?: ($n["IPAMConfig"]["IPv6Address"] ?? ""));
             }
         }
         return $result;
     }
 
-    /** Static addresses from the compose file of a stack without containers. */
-    private function staticIps($dir)
+    private function joinAddresses($ipv4, $ipv6)
     {
-        $output = [];
-        \exec(sprintf("cd %s && docker compose config --format json 2>/dev/null",
-            escapeshellarg($dir)), $output, $status);
-        $config = (0 === $status) ? json_decode(implode("\n", $output), true) : null;
-        $ips = [];
-        foreach ($config["services"] ?? [] as $name => $service) {
-            foreach ($service["networks"] ?? [] as $network) {
-                if (!empty($network["ipv4_address"])) {
-                    $ips[] = "{$name}: {$network['ipv4_address']} (static)";
-                }
-            }
-        }
-        return $ips;
+        return implode(" / ", array_filter([$ipv4, $ipv6], "strlen"));
     }
 
     private function filter($rows, $params)
@@ -244,26 +231,12 @@ class OMVRpcServiceDocker extends \OMV\Rpc\ServiceAbstract
             } else {
                 $status = ($running === $total) ? "UP" : "PARTIAL";
             }
-            $members = [];
-            foreach ($own as $c) {
-                $ips = [];
-                foreach ($c["ips"] as $network => $ip) {
-                    if ("" !== $ip) {
-                        $ips[] = $ip;
-                    } elseif ("host" === $network) {
-                        $ips[] = "host";
-                    }
-                }
-                $members[] = empty($ips) ? $c["name"] : "{$c['name']}: " . implode(" / ", $ips);
-            }
-            if (0 === $total) {
-                $members = $this->staticIps($stack["dir"]);
-            }
+            $members = array_column($own, "name");
             natcasesort($members);
             $rows[] = [
                 "id" => $id,
                 "name" => $stack["name"],
-                "ips" => implode(",", $members),
+                "names" => implode(",", $members),
                 "file" => $stack["file"],
                 "fileid" => $this->makeId(ltrim(substr($stack["dir"], strlen($root)) . "/" . $stack["file"], "/")),
                 "status" => $status,
@@ -1212,24 +1185,7 @@ class OMVRpcServiceDocker extends \OMV\Rpc\ServiceAbstract
     public function getBackup($params, $context)
     {
         $this->requireAdmin($context);
-        $result = $this->loadSection("backup", self::BACKUP_KEYS);
-        if ("" === $result["backupmntentref"] && "" === $result["backuppath"]) {
-            $result["backuppath"] = $this->legacyDestination($context);
-        }
-        return $result;
-    }
-
-    /** Destination of versions that used a shared folder. */
-    private function legacyDestination($context)
-    {
-        $db = \OMV\Config\Database::getInstance();
-        $conf = $db->get(self::CONF);
-        $ref = $conf->get("backupsharedfolderref");
-        if (empty($ref)) {
-            return "";
-        }
-        $path = \OMV\Rpc\Rpc::call("ShareMgmt", "getPath", ["uuid" => $ref], $context);
-        return rtrim(rtrim($path, "/") . "/" . $conf->get("backupsubpath"), "/");
+        return $this->loadSection("backup", self::BACKUP_KEYS);
     }
 
     public function getBackupLocations($params, $context)
@@ -1307,14 +1263,7 @@ class OMVRpcServiceDocker extends \OMV\Rpc\ServiceAbstract
                 throw new \OMV\Exception("Cannot create '%s'.", $path);
             }
         }
-        $result = $this->saveSection("backup", self::BACKUP_KEYS, $params);
-        // The destination replaces the shared folder of older versions.
-        $db = \OMV\Config\Database::getInstance();
-        $object = $db->get(self::CONF);
-        $object->set("backupsharedfolderref", "");
-        $object->set("backupsubpath", "");
-        $db->set($object);
-        return $result;
+        return $this->saveSection("backup", self::BACKUP_KEYS, $params);
     }
 
     /* Prune */
@@ -1429,9 +1378,6 @@ class OMVRpcServiceDocker extends \OMV\Rpc\ServiceAbstract
         [$path, $mount] = $this->destination($conf->get("backupmntentref"),
             $conf->get("backupreldir"), $conf->get("backuppath"));
         if ("" === $path) {
-            $path = $this->legacyDestination($context);
-        }
-        if ("" === $path) {
             throw new \OMV\Exception("Select a backup destination and save.");
         }
         $target = realpath($path);
@@ -1469,7 +1415,7 @@ class OMVRpcServiceDocker extends \OMV\Rpc\ServiceAbstract
         $rows = [];
         foreach ($this->savedComposes($context) as $key => $s) {
             $rows[] = ["name" => (string)$key, "date" => $s["date"] ?? "",
-                "volumes" => implode(", ", $s["volumes"] ?? [])];
+                "volumes" => implode(",", $s["volumes"] ?? [])];
         }
         return $this->filter($rows, $params);
     }
@@ -1618,7 +1564,7 @@ class OMVRpcServiceDocker extends \OMV\Rpc\ServiceAbstract
             [$repo, $tag, $id, $size, $created] = array_pad(explode("\t", $line), 5, "");
             $ref = ("<none>" === $repo || "<none>" === $tag) ? $id : "{$repo}:{$tag}";
             $rows[$ref] = ["ref" => $ref, "id" => substr($id, 7, 12), "size" => $size,
-                "created" => $created, "usedby" => implode(", ", $used[$id] ?? [])];
+                "created" => $created, "usedby" => implode(",", $used[$id] ?? [])];
         }
         return $this->filter(array_values($rows), $params);
     }

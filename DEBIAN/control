@@ -1,5 +1,5 @@
 Package: openmediavault-docker-compose
-Version: 8.0.0
+Version: 8.0.4
 Architecture: all
 Maintainer: local <root@localhost>
 Depends: openmediavault (>= 8), cron, rsync, python3, gzip

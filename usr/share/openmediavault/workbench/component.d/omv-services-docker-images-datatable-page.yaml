@@ -37,6 +37,9 @@ data:
       prop: usedby
       flexGrow: 2
       sortable: true
+      cellTemplateName: chip
+      cellTemplateConfig:
+        separator: ','
     actions:
     - type: iconButton
       icon: mdi:download

@@ -10,7 +10,7 @@ if [ "$1" = "configure" ] || [ "$1" = "triggered" ]; then
     index="/var/www/openmediavault/index.html"
     if [ -f "${index}" ]; then
         sed -i 's#<script src="omv-docker-compose\.js[^"]*" defer></script>##g' "${index}"
-        sed -i 's#</body>#<script src="omv-docker-compose.js?v=8.0.0" defer></script></body>#' "${index}"
+        sed -i 's#</body>#<script src="omv-docker-compose.js?v=8.0.4" defer></script></body>#' "${index}"
     fi
 fi
 exit 0

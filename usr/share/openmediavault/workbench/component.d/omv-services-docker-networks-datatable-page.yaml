@@ -31,15 +31,18 @@ data:
       sortable: true
     - name: _("Subnet")
       prop: subnet
-      flexGrow: 1
+      flexGrow: 2
+      minWidth: 230
       sortable: true
-    - name: _("Containers (IP)")
+      cellTemplateName: template
+      cellTemplateConfig: '{% for v in subnet.split('' '') %}<div>{{ v }}</div>{% endfor %}'
+    - name: _("Containers / IP")
       prop: containers
       flexGrow: 3
+      minWidth: 300
       sortable: true
-      cellTemplateName: chip
-      cellTemplateConfig:
-        separator: ','
+      cellTemplateName: template
+      cellTemplateConfig: '{% for item in containers.split('','') %}{% if item %}{% set p = item.split('': '') %}<div class="omv-mb-h"><div class="omv-font-weight-bold">{{ p[0] }}</div>{% if p[1] %}{% for ip in p[1].split('' / '') %}<div>{{ ip }}</div>{% endfor %}{% endif %}</div>{% endif %}{% endfor %}'
     selectionType: multi
     actions:
     - template: edit

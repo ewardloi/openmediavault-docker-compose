@@ -29,6 +29,15 @@ data:
       prop: status
       flexGrow: 1
       sortable: true
+      cellTemplateName: chip
+      cellTemplateConfig:
+        map:
+          Logged in:
+            value: _("Logged in")
+            class: omv-background-color-pair-green
+          Not logged in:
+            value: _("Not logged in")
+            class: omv-background-color-pair-yellow
     actions:
     - type: iconButton
       icon: mdi:plus

@@ -33,6 +33,9 @@ data:
           prop: volumes
           flexGrow: 2
           sortable: true
+          cellTemplateName: chip
+          cellTemplateConfig:
+            separator: ','
         actions:
         - type: iconButton
           icon: mdi:restore
@@ -167,7 +170,7 @@ data:
           prop: size
           flexGrow: 1
           sortable: true
-        - name: _("Date")
+        - name: _("Backup date")
           prop: date
           flexGrow: 1
           sortable: true
